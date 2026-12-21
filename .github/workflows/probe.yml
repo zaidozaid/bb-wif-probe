@@ -10,28 +10,12 @@ on:
         description: Override the audience (default datadog/<org_uuid>)
         required: false
         default: ""
-      environment:
-        description: Run in this GitHub environment (changes the sub claim)
-        required: false
-        default: ""
 permissions:
   id-token: write
   contents: read
 jobs:
   probe:
-    if: ${{ inputs.environment == '' }}
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Mint OIDC token and try the exchange
-        env:
-          ORG_UUID: ${{ inputs.org_uuid }}
-          AUDIENCE: ${{ inputs.audience }}
-        run: bash probe.sh
-  probe_env:
-    if: ${{ inputs.environment != '' }}
-    runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v4
       - name: Mint OIDC token and try the exchange

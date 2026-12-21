@@ -1,0 +1,29 @@
+# Same probe, run inside a named GitHub environment (changes the sub claim).
+name: bb-wif-probe-env
+on:
+  workflow_dispatch:
+    inputs:
+      org_uuid:
+        description: Datadog org UUID used in the audience
+        required: true
+      audience:
+        description: Override the audience (default datadog/<org_uuid>)
+        required: false
+        default: ""
+      environment:
+        description: GitHub environment to run in
+        required: true
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mint OIDC token and try the exchange
+        env:
+          ORG_UUID: ${{ inputs.org_uuid }}
+          AUDIENCE: ${{ inputs.audience }}
+        run: bash probe.sh
